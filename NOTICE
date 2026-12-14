@@ -1,0 +1,66 @@
+Vitamin — 第三方来源与许可声明
+================================
+
+Vitamin（仓库内 id：comet-xaero-scanner）由 W_ss_ 维护。
+本仓库整体以 GNU General Public License v3.0-only（GPL-3.0-only）发布，
+完整许可文本见根目录 LICENSE。
+
+本模组包含、移植或依赖以下项目。各项目的版权归其原作者所有。
+
+Meteor Client
+- 许可：GNU General Public License v3.0
+- 项目：https://github.com/MeteorDevelopment/meteor-client
+- 用途：Meteor Client 的 API、事件系统、设置系统与部分模块设计；编译/运行环境依赖。
+
+SlimefunHelper（SLM）
+- 作者：matl114
+- 许可：CC0-1.0
+- 用途：移植 Xaero 扫描（自动路径追踪）、鞘翅跳跃（跳跳虎）等模块与实现思路。
+
+Tanghulu
+- 作者：Tanghulu2019
+- 许可：GPLv3
+- 项目：https://github.com/Tanghulu2019-a/Tanghulu
+- 用途：移植 智能Log（AutoLog）、蘑菇岛定位（MushroomFinder）及蘑菇岛搜索逻辑。
+- 内置文件：src/main/resources/tanghulu/mushroom/worker.jar（来自 Tanghulu，遵循 GPLv3；
+  对应源码可从上述项目仓库获取）。
+
+jefff-mod（Jefff's Mods）
+- 作者：jefff
+- 项目：https://github.com/miles352/meteor-stashhunting-addon （公开 GitHub 仓库）
+- 联系：Discord 0x658（见上游 README）
+- 用途：移植 Pitch40工具（Pitch40Util）、区域搜索（SearchArea 及矩形/螺旋模式）、
+  更好的藏匿点查找（BetterStashFinder），以及 Utils / XaeroWaypoints 中的部分代码。
+
+Rust Elytra Client（RST）
+- 作者：RSTminecraft
+- 许可：GPLv3
+- 项目：https://github.com/c4R0D/RustElytraClient
+- 主页：https://elytra.rust3c.top/
+- 内置文件：src/main/resources/META-INF/jars/RustElytraClient.jar（beta1.8）。
+  该 jar 按 GPLv3 随本模组一并分发，源码可从上述仓库获取。
+- 用途：无人驾驶（AutoPilot）的飞行/补给/修复/降落任务由 RST 执行。
+
+Baritone
+- 许可：LGPL-3.0
+- 项目：https://github.com/cabaletta/baritone
+- 用途：编译期依赖其 API；运行时不随本模组分发，由玩家自行安装（baritone / baritone-meteor）。
+
+Xaero's Minimap / Xaero's World Map
+- 作者：xaero96
+- 许可：All Rights Reserved
+- 项目：https://modrinth.com/mod/xaeros-minimap 、https://modrinth.com/mod/xaeros-world-map
+- 用途：仅编译期引用其 API（不随仓库或发布包分发）；运行时需要玩家自行安装。
+  自动路径追踪通过反射读取 XaeroPlus 的区块缓存。
+
+XaeroPlus
+- 项目：https://modrinth.com/mod/xaeroplus
+- 用途：自动路径追踪读取其 Lava Columns / Liquid New Chunks 缓存；不随本模组分发，
+  需要玩家自行安装。
+
+Minecraft / Fabric
+- Minecraft 归 Mojang / Microsoft 所有；Fabric Loader / Fabric API 归其各自作者所有。
+- 本模组不包含 Minecraft 或 Fabric 本体代码。
+
+免责声明
+- 本模组仅供学习与测试使用。请在遵守所在服务器规则的前提下使用。

@@ -1,0 +1,68 @@
+plugins {
+    id 'fabric-loom' version '1.14-SNAPSHOT'
+    id 'java'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.fabricmc.net/' }
+    maven { url = 'https://maven.meteordev.org/releases' }
+    // XaeroPlus / Baritone 全部走反射，编译期不需要它们
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+    // 方式 A（推荐，和你本地版本完全一致）：把 meteor-client-1.21.11-86.jar 放到 libs/ 目录
+    modImplementation files("libs/meteor-client.jar")
+
+    // Meteor 的 @EventHandler 来自内嵌的 orbit 库，作为 compileOnly 参与编译
+    compileOnly files("libs/orbit.jar")
+
+    // Xaero waypoint API (compile only; provided at runtime by Xaero)
+    compileOnly files("libs/xaerominimap.jar")
+    compileOnly files("libs/xaeroworldmap.jar")
+    // Baritone API (compile only; provided at runtime by baritone-meteor)
+    compileOnly files("libs/baritone.jar")
+
+    // 方式 B：改用官方 maven 坐标，注释掉方式 A 即可
+    // modImplementation "meteordevelopment:meteor-client:${project.meteor_version}"
+}
+
+processResources {
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = "UTF-8"
+    it.options.release = 21
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+jar {
+    manifest {
+        attributes(
+                "Implementation-Title": project.archives_base_name,
+                "Implementation-Version": project.version
+        )
+    }
+    // 随 jar 分发 GPLv3 许可证文本与第三方来源声明
+    from('LICENSE', 'NOTICE')
+}

@@ -1,0 +1,28 @@
+# Gradle
+.gradle/
+build/
+
+# Local compile-time dependencies (not redistributable)
+libs/
+
+# Runtime / dev
+run/
+logs/
+crash-reports/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.code-workspace
+
+# Logs / OS
+*.log
+Thumbs.db
+.DS_Store
+
+# 本地备份 / 临时文件
+*.bak
+*.tmp

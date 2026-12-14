@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "comet-xaero-scanner",
+  "version": "${version}",
+  "name": "Vitamin",
+  "description": "Vitamin - Meteor 客户端插件合集：自动路径追踪、Pitch40工具、智能Log、蘑菇岛定位、区域搜索、更好的藏匿点查找、跳跳虎、地狱高速维护。移植自 SLM / jefff-mod / Tanghulu，作者 W_ss_。",
+  "jars": [
+    {
+      "file": "META-INF/jars/RustElytraClient.jar"
+    }
+  ],
+  "authors": [
+    "W_ss_"
+  ],
+  "contact": {
+    "sources": "https://github.com/Wss-awa/Vitamin",
+    "homepage": "https://github.com/Wss-awa/Vitamin"
+  },
+  "license": "GPL-3.0-only",
+  "environment": "client",
+  "mixins": [
+    "vitamin.mixins.json"
+  ],
+  "entrypoints": {
+    "meteor": [
+      "dev.comet.xaeroscanner.XaeroScannerAddon"
+    ]
+  },
+  "custom": {
+    "meteor-client:color": "145,61,226"
+  },
+  "depends": {
+    "fabricloader": ">=0.18.2",
+    "minecraft": "1.21.11",
+    "meteor-client": "*",
+    "fabric-api": "*"
+  }
+}
