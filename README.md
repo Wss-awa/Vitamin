@@ -4,7 +4,7 @@ Minecraft **1.21.11**（Fabric）的 **Meteor Client** 插件合集，集成自�
 
 - 作者：**W_ss_**
 - 仓库：https://github.com/Wss-awa/Vitamin
-- 当前版本：**1.5.0**
+- 当前版本：**1.5.1**
 - 许可：**GPL-3.0-only**（见 [LICENSE](LICENSE)）
 - 模组 id：`comet-xaero-scanner`（沿用旧 id，避免已有配置失效）
 

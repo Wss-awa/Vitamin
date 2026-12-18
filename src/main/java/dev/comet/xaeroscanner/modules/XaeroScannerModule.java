@@ -25,6 +25,7 @@ import meteordevelopment.orbit.EventHandler;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.network.packet.c2s.play.UpdateSelectedSlotC2SPacket;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.util.Hand;
@@ -642,6 +643,7 @@ public class XaeroScannerModule extends Module {
         resupplyPhase = ResupplyPhase.REPAIRING;
 
         mc.player.getInventory().setSelectedSlot(repairSlot);
+        mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(repairSlot));
         mc.player.setPitch(90.0f);
 
         info("开始修复");
@@ -674,6 +676,7 @@ public class XaeroScannerModule extends Module {
         repairTries++;
 
         mc.player.getInventory().setSelectedSlot(repairSlot);
+        mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(repairSlot));
         mc.player.setPitch(90.0f);
 
         try {

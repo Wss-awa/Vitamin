@@ -14,6 +14,8 @@ import meteordevelopment.meteorclient.settings.SettingGroup;
 import meteordevelopment.meteorclient.settings.StringSetting;
 import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.orbit.EventHandler;
+import net.minecraft.item.Items;
+import net.minecraft.network.packet.c2s.play.UpdateSelectedSlotC2SPacket;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -127,6 +129,8 @@ public class AutoPilot extends Module {
     private int pendingZ;
     private String lastStatus = "";
     private int statusTimer;
+    /** 修补鞘翅时是否已经提示过“主手被切走”。 */
+    private boolean repairSlotGuardHit;
 
     public AutoPilot() {
         super(XaeroScannerAddon.CATEGORY, "无人驾驶", "全自动鞘翅飞行：起飞/巡航/补给/修复/降落全套（驱动 Rust Elytra Client）。");
@@ -235,6 +239,8 @@ public class AutoPilot extends Module {
 
         if (!startedByUs) return;
 
+        guardRepairSlot();
+
         if (++statusTimer < 20) return;
         statusTimer = 0;
 
@@ -273,6 +279,37 @@ public class AutoPilot extends Module {
             toggle();
         }
     }
+    /**
+     * RST 的鞘翅修复循环只在开始时选一次附魔之瓶，之后每 4 tick 使用一次主手物品。
+     * 如果修复途中主手被切到武器（例如拦截火球时攻击类模块切刀），RST 不会自己切回来，
+     * 修复会连续失败 40 次并抛出「修补鞘翅异常」触发自动登出。
+     * 这里在 REPAIR_ELYTRA 期间把主手强制切回附魔之瓶，并把切换同步给服务端。
+     */
+    private void guardRepairSlot() {
+        if (mc.player == null) return;
+
+        if (!"REPAIR_ELYTRA".equals(RstBridge.statusName())) {
+            repairSlotGuardHit = false;
+            return;
+        }
+
+        if (mc.player.getMainHandStack().isOf(Items.EXPERIENCE_BOTTLE)) return;
+
+        for (int i = 0; i < 9; i++) {
+            if (!mc.player.getInventory().getStack(i).isOf(Items.EXPERIENCE_BOTTLE)) continue;
+
+            mc.player.getInventory().setSelectedSlot(i);
+            mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(i));
+
+            if (!repairSlotGuardHit) {
+                repairSlotGuardHit = true;
+                info("修补鞘翅时主手被切走，已自动切回附魔之瓶。");
+            }
+
+            return;
+        }
+    }
+
     private final Setting<Boolean> overrideFireworkSpeed = sgBaritone.add(new BoolSetting.Builder()
             .name("覆盖烟花速率")
             .description("RST 每次开飞都会把 Baritone 的 elytraFireworkSpeed 强制设成 0.5；开启后由这里接管。")
