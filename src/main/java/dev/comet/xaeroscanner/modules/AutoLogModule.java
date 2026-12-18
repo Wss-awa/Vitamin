@@ -53,6 +53,21 @@ public class AutoLogModule extends Module {
             .sliderMax(19)
             .build());
 
+    private final Setting<Boolean> lowYExit = sgGeneral.add(new BoolSetting.Builder()
+            .name("低Y退出")
+            .description("当 Y 坐标低于设定高度时自动断开连接（独立于玩家检测）。")
+            .defaultValue(false)
+            .build());
+
+    private final Setting<Integer> lowYThreshold = sgGeneral.add(new IntSetting.Builder()
+            .name("Y轴高度")
+            .description("Y 坐标低于此值时断开连接（主世界最低 -64，下界最低 0）。")
+            .defaultValue(0)
+            .range(-64, 320)
+            .sliderRange(-64, 320)
+            .visible(lowYExit::get)
+            .build());
+
     private final Setting<Boolean> onlyTrusted = sgGeneral.add(new BoolSetting.Builder()
             .name("仅信任玩家")
             .description("当不在好友列表中的玩家出现在渲染距离内时断开连接。")
@@ -220,6 +235,12 @@ public class AutoLogModule extends Module {
         if (reason != null) {
             disconnect(reason);
             if (toggleOff.get() && isActive()) toggle();
+            return;
+        }
+
+        if (lowYExit.get() && mc.player.getBlockY() < lowYThreshold.get()) {
+            disconnect("Y 坐标低于 " + lowYThreshold.get() + " (当前: " + mc.player.getBlockY() + ")。");
+            if (toggleOff.get()) toggle();
             return;
         }
 
