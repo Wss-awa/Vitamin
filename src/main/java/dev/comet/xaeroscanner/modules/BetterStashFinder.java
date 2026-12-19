@@ -69,6 +69,7 @@ import java.util.Objects;
 public class BetterStashFinder extends Module {
 
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
+    private final SettingGroup sgQQ = settings.createGroup("QQ通知");
 
     public List<Chunk> chunks = new ArrayList<>();
 
@@ -176,6 +177,47 @@ public class BetterStashFinder extends Module {
             .visible(() -> sendWebhook.get() && ping.get())
             .build());
 
+    private final Setting<Boolean> sendQQ = sgQQ.add(new BoolSetting.Builder()
+            .name("发送QQ")
+            .description("发现新藏匿点时通过 OneBot v11 HTTP 接口（NapCat / LLOneBot 等）发送 QQ 消息。")
+            .defaultValue(false)
+            .build());
+
+    public final Setting<String> qqApiUrl = sgQQ.add(new StringSetting.Builder()
+            .name("OneBot API 地址")
+            .description("OneBot v11 HTTP 服务地址，例如 http://127.0.0.1:3000 。")
+            .defaultValue("http://127.0.0.1:3000")
+            .visible(sendQQ::get)
+            .build());
+
+    public final Setting<String> qqToken = sgQQ.add(new StringSetting.Builder()
+            .name("Access Token")
+            .description("OneBot HTTP 服务的 access token（没有就留空）。")
+            .defaultValue("")
+            .visible(sendQQ::get)
+            .build());
+
+    public final Setting<QQTarget> qqTargetType = sgQQ.add(new EnumSetting.Builder<QQTarget>()
+            .name("发送到")
+            .description("发送到群聊或私聊。")
+            .defaultValue(QQTarget.群聊)
+            .visible(sendQQ::get)
+            .build());
+
+    public final Setting<String> qqTargetId = sgQQ.add(new StringSetting.Builder()
+            .name("群号 / QQ号")
+            .description("群聊填群号；私聊填 QQ 号（纯数字）。")
+            .defaultValue("")
+            .visible(sendQQ::get)
+            .build());
+
+    public final Setting<String> qqAtId = sgQQ.add(new StringSetting.Builder()
+            .name("群聊@QQ号")
+            .description("群聊时 @ 指定 QQ 号（可选，留空不 @）。")
+            .defaultValue("")
+            .visible(() -> sendQQ.get() && qqTargetType.get() == QQTarget.群聊)
+            .build());
+
     private Vec3d lastPosition = null;
 
     public BetterStashFinder() {
@@ -250,6 +292,10 @@ public class BetterStashFinder extends Module {
             if (sendWebhook.get() && !webhookLink.get().isEmpty()) {
                 sendStashWebhook(chunk, is119NewChunk, is112OldChunk);
             }
+
+            if (sendQQ.get() && !qqTargetId.get().isBlank()) {
+                sendStashQQ(chunk, is119NewChunk, is112OldChunk);
+            }
         }
     }
 
@@ -304,6 +350,66 @@ public class BetterStashFinder extends Module {
                 + "]}]}";
 
         new Thread(() -> Utils.sendWebhook(link, json, pingId)).start();
+    }
+
+    /** 通过 OneBot v11 HTTP 接口发送 QQ 通知（NapCat / LLOneBot 等）。 */
+    private void sendStashQQ(Chunk chunk, boolean isNew, boolean isOld) {
+        String targetId = qqTargetId.get().trim();
+        if (!targetId.matches("\\d+")) {
+            System.out.println("[Vitamin] QQ 通知: 群号/QQ号必须是纯数字: " + targetId);
+            return;
+        }
+
+        String apiBase = qqApiUrl.get().trim();
+        if (apiBase.isEmpty()) return;
+
+        boolean group = qqTargetType.get() == QQTarget.群聊;
+        String atId = "";
+        if (group && !qqAtId.get().isBlank()) {
+            atId = qqAtId.get().trim();
+            if (!atId.matches("\\d+")) {
+                System.out.println("[Vitamin] QQ 通知: @QQ号必须是纯数字: " + atId);
+                atId = "";
+            }
+        }
+
+        String playerName = mc.getSession() == null ? "?" : mc.getSession().getUsername();
+        String dimension = mc.world == null ? "?" : mc.world.getRegistryKey().getValue().toString();
+
+        String chunkType;
+        if (isNew && !isOld) chunkType = "新区块";
+        else if (isNew) chunkType = "未跟随的 1.12 区块";
+        else if (!isOld) chunkType = "1.19 区块";
+        else chunkType = "已跟随的 1.12 区块";
+
+        StringBuilder message = new StringBuilder();
+        message.append("[Vitamin] 发现藏匿点！\n");
+        message.append("坐标: ").append(chunk.x).append(", ").append(chunk.z).append('\n');
+        message.append("维度: ").append(dimension).append('\n');
+        message.append("容器总数: ").append(chunk.getTotal()).append('\n');
+
+        if (advancedLogging.get()) {
+            message.append("详情: 箱子 ").append(chunk.chests)
+                    .append(" / 木桶 ").append(chunk.barrels)
+                    .append(" / 潜影盒 ").append(chunk.shulkers)
+                    .append(" / 末影箱 ").append(chunk.enderChests)
+                    .append(" / 熔炉 ").append(chunk.furnaces)
+                    .append(" / 发射器与投掷器 ").append(chunk.dispensersDroppers)
+                    .append(" / 漏斗 ").append(chunk.hoppers)
+                    .append(" / 合成器 ").append(chunk.crafters).append('\n');
+        }
+
+        message.append("区块类型: ").append(chunkType).append('\n');
+        message.append("玩家: ").append(playerName);
+
+        String text = message.toString();
+        String finalAtId = atId;
+        String token = qqToken.get();
+
+        Thread thread = new Thread(() -> Utils.sendOneBotMessage(apiBase, token, group, targetId, finalAtId, text),
+                "Vitamin-QQ-Notify");
+        thread.setDaemon(true);
+        thread.start();
     }
 
     private static String field(String name, int value) {
@@ -578,5 +684,10 @@ public class BetterStashFinder extends Module {
                 case 两者 -> "两者";
             };
         }
+    }
+
+    public enum QQTarget {
+        群聊,
+        私聊
     }
 }
